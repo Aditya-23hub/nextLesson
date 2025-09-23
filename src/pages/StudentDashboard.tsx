@@ -1,425 +1,396 @@
-import React, { useState } from 'react';
-import { 
-  Calendar, 
-  BookOpen, 
-  Users, 
-  BarChart3, 
-  Bell, 
-  User, 
-  Clock, 
-  Target, 
-  Award, 
-  CheckCircle,
-  AlertCircle,
-  TrendingUp,
-  Play,
-  Star,
-  MapPin,
-  Wifi,
-  Battery,
+import { useState } from "react";
+import {
+  Calendar,
+  BookOpen,
+  Bell,
+  User,
+  Clock,
+  Award,
   Menu,
-  X
-} from 'lucide-react';
+  GraduationCap,
+  Settings,
+  Activity,
+} from "lucide-react";
+import ScheduleTable from "../components/ScheduleTable";
+import SDashboard from "../components/StudentDashboard";
+import StudentAttendance from "../components/StudentAttendance";
+import StudentGrades from "../components/StudentGrads";
+import StudentAssignments from "../components/StudentAssignment";
+import SettingsComponent from "../components/Setting";
 
-export default function StudentDashboard() {
+// Main Component
+export default function StudentPortal() {
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('dashboard');
 
-  // Sample data
+  // Student data
   const studentData = {
-    name: "Arjun Sharma",
-    rollNumber: "CS2023001",
-    class: "B.Tech CSE - Semester 6",
-    attendance: 87.5,
-    todayClasses: 4,
-    completedClasses: 2,
-    nextClass: "Data Structures - Lab",
-    nextClassTime: "2:30 PM"
+    name: "Alex Johnson",
+    rollNumber: "2024CSE101",
+    class: "Computer Science - B.Tech",
+    semester: "5th Semester",
+    attendance: 85.5,
+    cgpa: 8.7,
   };
 
-  const todaySchedule = [
-    { time: "9:00 AM", subject: "Machine Learning", teacher: "Dr. Priya Nair", room: "CS-301", status: "completed", attendance: true },
-    { time: "11:00 AM", subject: "Database Systems", teacher: "Prof. Raj Kumar", room: "CS-205", status: "completed", attendance: true },
-    { time: "2:30 PM", subject: "Data Structures Lab", teacher: "Ms. Anita Singh", room: "CS-Lab2", status: "upcoming", attendance: null },
-    { time: "4:00 PM", subject: "Software Engineering", teacher: "Dr. Vikram Joshi", room: "CS-101", status: "upcoming", attendance: null }
-  ];
-
-  const recommendations = [
-    { type: "quiz", title: "Quick Quiz: Machine Learning Basics", duration: "5 min", subject: "ML", difficulty: "Easy" },
-    { type: "reading", title: "Database Normalization Guide", duration: "10 min", subject: "DBMS", difficulty: "Medium" },
-    { type: "video", title: "Algorithm Complexity Analysis", duration: "8 min", subject: "DSA", difficulty: "Hard" }
-  ];
-
-  const studyGroups = [
-    { name: "ML Study Circle", members: 12, nextMeeting: "Today 6:00 PM", location: "Library - Room 3" },
-    { name: "DBMS Project Team", members: 5, nextMeeting: "Tomorrow 3:00 PM", location: "CS Lab 1" },
-    { name: "Placement Prep Group", members: 25, nextMeeting: "Wed 7:00 PM", location: "Auditorium" }
-  ];
-
-  const achievements = [
-    { title: "Perfect Attendance", description: "100% attendance for 2 weeks", date: "Mar 15", type: "attendance" },
-    { title: "Quiz Master", description: "Scored 95%+ in 5 quizzes", date: "Mar 10", type: "academic" },
-    { title: "Study Group Leader", description: "Led 3 successful study sessions", date: "Mar 5", type: "leadership" }
-  ];
-
+  // Navigation items
   const navigationItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-    { id: 'schedule', label: 'Schedule', icon: Calendar },
-    { id: 'attendance', label: 'Attendance', icon: CheckCircle },
-    { id: 'recommendations', label: 'Smart Learning', icon: BookOpen },
-    { id: 'study-groups', label: 'Study Groups', icon: Users },
-    { id: 'achievements', label: 'Achievements', icon: Award }
+    {
+      id: "dashboard",
+      label: "Dashboard",
+      icon: BookOpen,
+      gradient: "from-blue-500 to-cyan-500",
+    },
+    {
+      id: "schedule",
+      label: "Class Schedule",
+      icon: Calendar,
+      gradient: "from-emerald-500 to-teal-500",
+    },
+    {
+      id: "attendance",
+      label: "Attendance",
+      icon: Clock,
+      gradient: "from-purple-500 to-pink-500",
+    },
+    {
+      id: "grades",
+      label: "Grades & Results",
+      icon: Award,
+      gradient: "from-orange-500 to-red-500",
+    },
+    {
+      id: "assignments",
+      label: "Assignments",
+      icon: BookOpen,
+      gradient: "from-indigo-500 to-purple-500",
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: Settings,
+      gradient: "from-gray-500 to-slate-500",
+    },
   ];
+
+  const weeklyData = [
+    { week: "W1", attendance: 80 },
+    { week: "W2", attendance: 85 },
+    { week: "W3", attendance: 88 },
+    { week: "W4", attendance: 92 },
+  ];
+
+  const subjectData = [
+    { subject: "Math", attendance: 95 },
+    { subject: "Physics", attendance: 88 },
+    { subject: "Chemistry", attendance: 76 },
+    { subject: "English", attendance: 90 },
+    { subject: "History", attendance: 65 },
+  ];
+
+  const calendarData = [
+    { date: "1", present: true },
+    { date: "2", present: false },
+    { date: "3", present: true },
+    { date: "4", present: true },
+    { date: "5", present: true },
+    { date: "6", present: false },
+    { date: "7", present: true },
+    { date: "8", present: true },
+    { date: "9", present: false },
+  ];
+
+  const gpa = 3.7;
+  const resultStatus = "Pass";
+
+  const subjects = [
+    { subject: "Math", grade: "A", credits: 4 },
+    { subject: "Physics", grade: "B+", credits: 3 },
+    { subject: "Chemistry", grade: "A+", credits: 4 },
+    { subject: "English", grade: "B", credits: 2 },
+    { subject: "History", grade: "C", credits: 3 },
+    { subject: "Biology", grade: "A", credits: 3 },
+  ];
+
+  const assignments = [
+    {
+      title: "Math Homework - Algebra",
+      dueDate: "2025-09-30",
+      status: "Pending",
+      progress: 40,
+    },
+    {
+      title: "Physics Lab Report",
+      dueDate: "2025-09-25",
+      status: "Submitted",
+      progress: 100,
+    },
+    {
+      title: "Chemistry Assignment - Organic",
+      dueDate: "2025-09-28",
+      status: "Late",
+      progress: 70,
+    },
+    {
+      title: "History Essay",
+      dueDate: "2025-10-01",
+      status: "Pending",
+      progress: 20,
+    },
+  ];
+
+  // Header Component
+  const Header = ({ onMenuClick, studentName, rollNumber }) => (
+    <header className="relative z-10 bg-white/5 backdrop-blur-xl border-b border-white/20 sticky top-0">
+      <div className="px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center py-4">
+          {/* Left Side */}
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={onMenuClick}
+              className="lg:hidden p-3 rounded-2xl text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-400 rounded-2xl flex items-center justify-center shadow-2xl">
+                  <GraduationCap className="w-6 h-6 text-white" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full flex items-center justify-center">
+                  <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                </div>
+              </div>
+              <div>
+                <span className="text-2xl font-bold bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent">
+                  EduPortal
+                </span>
+                <p className="text-blue-200/80 text-sm font-medium hidden sm:block">
+                  Student Dashboard
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Side */}
+          <div className="flex items-center space-x-4">
+            {/* Status */}
+            <div className="hidden sm:flex items-center space-x-3 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl">
+              <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shadow-lg shadow-emerald-400/50"></div>
+              <span className="text-sm text-white/90 font-medium">Online</span>
+            </div>
+
+            {/* Notifications */}
+            <button className="relative p-3 text-white/70 hover:text-white hover:bg-white/10 rounded-2xl transition-all duration-200">
+              <Bell className="w-6 h-6" />
+              <span className="absolute top-1 right-1 w-3 h-3 bg-gradient-to-r from-red-500 to-pink-400 rounded-full animate-pulse shadow-lg"></span>
+            </button>
+
+            {/* Profile */}
+            <div className="flex items-center space-x-3">
+              <div className="hidden sm:block text-right">
+                <p className="font-semibold text-white">{studentName}</p>
+                <p className="text-white/60 text-sm">{rollNumber}</p>
+              </div>
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-xl">
+                <User className="w-6 h-6 text-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+
+  // Profile Card
+  const StudentProfileCard = ({
+    name,
+    rollNumber,
+    className,
+    semester,
+    attendance,
+    cgpa,
+  }) => (
+    <div className="mb-8 bg-white/10 backdrop-blur-sm border border-white/20 rounded-3xl p-6 shadow-xl">
+      <div className="flex items-center space-x-4 mb-4">
+        <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+          <User className="w-8 h-8 text-white" />
+        </div>
+        <div>
+          <p className="font-bold text-white text-lg">{name}</p>
+          <p className="text-white/60">{rollNumber}</p>
+        </div>
+      </div>
+      <p className="text-white/70 text-sm mb-2">{className}</p>
+      <p className="text-white/70 text-sm mb-4">{semester}</p>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-3">
+          <p className="text-white/60 text-xs">Attendance</p>
+          <p className="text-emerald-300 font-bold text-lg">{attendance}%</p>
+        </div>
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-3">
+          <p className="text-white/60 text-xs">CGPA</p>
+          <p className="text-blue-300 font-bold text-lg">{cgpa}</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Navigation Item
+  const NavigationItem = ({ item, isActive, onClick }) => (
+    <button
+      onClick={onClick}
+      className={`w-full flex items-center space-x-4 px-4 py-4 rounded-2xl transition-all duration-300 ${
+        isActive
+          ? "bg-white/15 border border-white/20 shadow-lg"
+          : "text-white/70 hover:bg-white/10 hover:text-white"
+      }`}
+    >
+      <div
+        className={`w-10 h-10 bg-gradient-to-r ${item.gradient} rounded-xl flex items-center justify-center shadow-lg`}
+      >
+        <item.icon className="w-5 h-5 text-white" />
+      </div>
+      <span className="font-medium text-white">{item.label}</span>
+    </button>
+  );
+
+  // Dashboard Content
+  const DashboardContent = () => (
+    <div className="space-y-8">
+      <h1 className="text-4xl font-bold bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent">
+        Welcome Back!
+      </h1>
+      <p className="text-blue-200/80">Here's your academic overview</p>
+      {/* Add your stats + recent activity here (same as your code) */}
+    </div>
+  );
 
   const renderContent = () => {
-    switch(activeTab) {
-      case 'dashboard':
+    switch (activeTab) {
+      case "dashboard":
+        return <SDashboard />;
+
+      case "schedule":
+        return <ScheduleTable />;
+
+      case "attendance":
         return (
-          <div className="space-y-6">
-            {/* Welcome Section */}
-            <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl p-6 text-white">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold mb-2">Welcome back, {studentData.name.split(' ')[0]}!</h2>
-                  <p className="text-blue-100">Ready to learn something new today?</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-blue-100">Next Class</p>
-                  <p className="text-xl font-semibold">{studentData.nextClass}</p>
-                  <p className="text-blue-100">at {studentData.nextClassTime}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600">Attendance</p>
-                    <p className="text-2xl font-bold text-green-600">{studentData.attendance}%</p>
-                  </div>
-                  <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                    <CheckCircle className="w-5 h-5 text-green-600" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600">Today's Classes</p>
-                    <p className="text-2xl font-bold text-blue-600">{studentData.completedClasses}/{studentData.todayClasses}</p>
-                  </div>
-                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Calendar className="w-5 h-5 text-blue-600" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600">Study Streak</p>
-                    <p className="text-2xl font-bold text-purple-600">12 days</p>
-                  </div>
-                  <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <Target className="w-5 h-5 text-purple-600" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600">Achievements</p>
-                    <p className="text-2xl font-bold text-orange-600">{achievements.length}</p>
-                  </div>
-                  <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                    <Award className="w-5 h-5 text-orange-600" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Today's Schedule */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-              <div className="p-6 border-b border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900">Today's Schedule</h3>
-              </div>
-              <div className="p-6">
-                <div className="space-y-4">
-                  {todaySchedule.map((item, index) => (
-                    <div key={index} className="flex items-center justify-between p-4 rounded-lg border border-gray-100 hover:border-gray-200 transition-colors">
-                      <div className="flex items-center space-x-4">
-                        <div className={`w-3 h-3 rounded-full ${item.status === 'completed' ? 'bg-green-500' : 'bg-blue-500'}`}></div>
-                        <div>
-                          <p className="font-medium text-gray-900">{item.subject}</p>
-                          <p className="text-sm text-gray-600">{item.teacher} • {item.room}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm font-medium text-gray-900">{item.time}</p>
-                        {item.attendance !== null && (
-                          <p className={`text-xs ${item.attendance ? 'text-green-600' : 'text-red-600'}`}>
-                            {item.attendance ? 'Present' : 'Absent'}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      
-      case 'recommendations':
-        return (
-          <div className="space-y-6">
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-              <div className="p-6 border-b border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900">Recommended for You</h3>
-                <p className="text-gray-600 mt-1">Personalized content based on your interests and goals</p>
-              </div>
-              <div className="p-6">
-                <div className="grid gap-4">
-                  {recommendations.map((item, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors cursor-pointer">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                          <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                            item.type === 'quiz' ? 'bg-blue-100' : 
-                            item.type === 'reading' ? 'bg-green-100' : 'bg-purple-100'
-                          }`}>
-                            {item.type === 'quiz' ? <Target className="w-5 h-5 text-blue-600" /> :
-                             item.type === 'reading' ? <BookOpen className="w-5 h-5 text-green-600" /> :
-                             <Play className="w-5 h-5 text-purple-600" />}
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">{item.title}</h4>
-                            <p className="text-sm text-gray-600">{item.subject} • {item.duration} • {item.difficulty}</p>
-                          </div>
-                        </div>
-                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                          Start
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <StudentAttendance
+            weeklyData={weeklyData}
+            overallAttendance={87}
+            trend={"15%"}
+            subjectData={subjectData}
+            calendarData={calendarData}
+          />
         );
 
-      case 'study-groups':
+      case "grades":
         return (
-          <div className="space-y-6">
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-              <div className="p-6 border-b border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900">Your Study Groups</h3>
-                <p className="text-gray-600 mt-1">Connect with peers and collaborate on projects</p>
-              </div>
-              <div className="p-6">
-                <div className="space-y-4">
-                  {studyGroups.map((group, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-medium text-gray-900">{group.name}</h4>
-                          <p className="text-sm text-gray-600 flex items-center mt-1">
-                            <Users className="w-4 h-4 mr-1" />
-                            {group.members} members
-                          </p>
-                          <p className="text-sm text-gray-600 flex items-center mt-1">
-                            <Clock className="w-4 h-4 mr-1" />
-                            {group.nextMeeting}
-                          </p>
-                          <p className="text-sm text-gray-600 flex items-center mt-1">
-                            <MapPin className="w-4 h-4 mr-1" />
-                            {group.location}
-                          </p>
-                        </div>
-                        <button className="px-4 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">
-                          View Details
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <StudentGrades
+            gpa={gpa}
+            resultStatus={resultStatus}
+            subjects={subjects}
+          />
         );
 
-      case 'achievements':
-        return (
-          <div className="space-y-6">
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-              <div className="p-6 border-b border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900">Your Achievements</h3>
-                <p className="text-gray-600 mt-1">Milestones and recognition for your hard work</p>
-              </div>
-              <div className="p-6">
-                <div className="space-y-4">
-                  {achievements.map((achievement, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4">
-                      <div className="flex items-center space-x-4">
-                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                          achievement.type === 'attendance' ? 'bg-green-100' :
-                          achievement.type === 'academic' ? 'bg-blue-100' : 'bg-purple-100'
-                        }`}>
-                          <Award className={`w-6 h-6 ${
-                            achievement.type === 'attendance' ? 'text-green-600' :
-                            achievement.type === 'academic' ? 'text-blue-600' : 'text-purple-600'
-                          }`} />
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{achievement.title}</h4>
-                          <p className="text-sm text-gray-600">{achievement.description}</p>
-                          <p className="text-xs text-gray-500 mt-1">{achievement.date}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+case "assignments":
+        return <StudentAssignments assignments={assignments} />;
+
+        case "settings":
+        return <SettingsComponent />;
 
       default:
-        return <div>Content for {activeTab}</div>;
+        return (
+          <div className="text-white text-center py-16">
+            Content coming soon...
+          </div>
+        );
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-400/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-cyan-400/10 rounded-full blur-3xl animate-pulse delay-500"></div>
+      </div>
+
+      {/* Grid Overlay */}
+      <div
+        className="absolute inset-0 opacity-10"
+        style={{
+          backgroundImage: `radial-gradient(circle at 1px 1px, rgba(255,255,255,0.3) 1px, transparent 0)`,
+          backgroundSize: "24px 24px",
+        }}
+      ></div>
+
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            {/* Logo and Mobile Menu */}
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => setSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100"
-              >
-                <Menu className="w-6 h-6" />
-              </button>
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xl font-bold text-gray-900">NextLesson</span>
-              </div>
-            </div>
+      <Header
+        onMenuClick={() => setSidebarOpen(true)}
+        studentName={studentData.name}
+        rollNumber={studentData.rollNumber}
+      />
 
-            {/* Right Side */}
-            <div className="flex items-center space-x-4">
-              {/* Connection Status */}
-              <div className="hidden sm:flex items-center space-x-2 px-3 py-1 bg-green-100 rounded-full">
-                <Wifi className="w-4 h-4 text-green-600" />
-                <span className="text-sm text-green-700 font-medium">Connected</span>
-              </div>
-
-              {/* Notifications */}
-              <button className="relative p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-full">
-                <Bell className="w-6 h-6" />
-                <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
-              </button>
-
-              {/* Profile */}
-              <div className="flex items-center space-x-3">
-                <div className="hidden sm:block text-right">
-                  <p className="text-sm font-medium text-gray-900">{studentData.name}</p>
-                  <p className="text-xs text-gray-500">{studentData.rollNumber}</p>
-                </div>
-                <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <User className="w-5 h-5 text-white" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="fixed inset-0 bg-gray-600 bg-opacity-75" onClick={() => setSidebarOpen(false)}></div>
-          <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white shadow-xl">
-            <div className="flex items-center justify-between p-4 border-b">
-              <span className="text-lg font-semibold">Menu</span>
-              <button onClick={() => setSidebarOpen(false)} className="p-2 rounded-md text-gray-400 hover:text-gray-500">
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-            <nav className="p-4">
-              <div className="space-y-2">
-                {navigationItems.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => {setActiveTab(item.id); setSidebarOpen(false);}}
-                    className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
-                      activeTab === item.id
-                        ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
-                        : 'text-gray-600 hover:bg-gray-50'
-                    }`}
-                  >
-                    <item.icon className="w-5 h-5" />
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
-            </nav>
-          </div>
-        </div>
-      )}
-
-      <div className="flex">
-        {/* Desktop Sidebar */}
-        <nav className="hidden lg:block w-64 bg-white border-r border-gray-200 min-h-screen">
-          <div className="p-6">
-            {/* Student Info */}
-            <div className="mb-8 p-4 bg-gray-50 rounded-xl">
-              <div className="flex items-center space-x-3 mb-3">
-                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <User className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{studentData.name}</p>
-                  <p className="text-sm text-gray-600">{studentData.rollNumber}</p>
-                </div>
-              </div>
-              <p className="text-xs text-gray-600">{studentData.class}</p>
-            </div>
-
-            {/* Navigation */}
-            <div className="space-y-2">
+      <div className="relative z-10 flex">
+        {/* Sidebar */}
+        <nav className="hidden lg:block w-80 bg-white/5 backdrop-blur-xl border-r border-white/20 min-h-screen">
+          <div className="p-8">
+            <StudentProfileCard {...studentData} />
+            <div className="space-y-3 mb-8">
               {navigationItems.map((item) => (
-                <button
+                <NavigationItem
                   key={item.id}
+                  item={item}
+                  isActive={activeTab === item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
-                    activeTab === item.id
-                      ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
-                      : 'text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  <item.icon className="w-5 h-5" />
-                  <span>{item.label}</span>
-                </button>
+                />
               ))}
+            </div>
+
+            {/* System Status (Student Edition) */}
+            <div className="bg-gradient-to-br from-blue-500/10 to-indigo-500/10 backdrop-blur-sm border border-blue-400/20 rounded-3xl p-6 shadow-xl">
+              <h4 className="font-bold text-white mb-4 flex items-center">
+                <Activity className="w-5 h-5 mr-2" />
+                Portal Status
+              </h4>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-white/70 text-sm">Server</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span className="text-emerald-300 font-medium text-sm">
+                      Online
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-white/70 text-sm">Assignments</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+                    <span className="text-blue-300 font-medium text-sm">
+                      Updated
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-white/70 text-sm">Library</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
+                    <span className="text-purple-300 font-medium text-sm">
+                      Connected
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </nav>
 
-        {/* Main Content */}
-        <main className="flex-1 p-6">
-          {renderContent()}
-        </main>
+        {/* Main */}
+        <main className="flex-1 p-8 max-w-7xl mx-auto">{renderContent()}</main>
       </div>
     </div>
   );
